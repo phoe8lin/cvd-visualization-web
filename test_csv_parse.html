@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV 解析测试</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+    <h1>CSV 文件解析测试</h1>
+    <input type="file" id="fileInput" accept=".csv">
+    <div id="output"></div>
+
+    <script>
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            console.log('File selected:', file.name, file.size, 'bytes');
+            
+            Papa.parse(file, {
+                header: false,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    console.log('Parse complete!');
+                    console.log('Total rows:', results.data.length);
+                    console.log('First 5 rows:', results.data.slice(0, 5));
+                    console.log('Errors:', results.errors);
+                    
+                    const output = document.getElementById('output');
+                    output.innerHTML = `
+                        <h2>解析结果</h2>
+                        <p>总行数: ${results.data.length}</p>
+                        <p>表头: ${JSON.stringify(results.data[0])}</p>
+                        <p>第一行数据: ${JSON.stringify(results.data[1])}</p>
+                        <p>错误数: ${results.errors.length}</p>
+                        <pre>${JSON.stringify(results.data.slice(0, 10), null, 2)}</pre>
+                    `;
+                },
+                error: function(err) {
+                    console.error('Parse error:', err);
+                    document.getElementById('output').innerHTML = `<p style="color: red;">错误: ${err.message}</p>`;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
